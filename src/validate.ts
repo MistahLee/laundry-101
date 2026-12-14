@@ -1,3 +1,16 @@
+/** A place label. Allows letters, numbers, spaces, and ordinary punctuation. */
+export function sanitizePlace(input: unknown, max = 80): string | null {
+  if (typeof input !== "string") return null;
+  const cleaned = input
+    .normalize("NFKC")
+    .replace(/[\u0000-\u001F\u007F]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (cleaned.length < 1 || cleaned.length > max) return null;
+  if (!/^[\p{L}\p{M}0-9]+(?:[ .'’,-]*[\p{L}\p{M}0-9]+)*$/u.test(cleaned)) return null;
+  return cleaned;
+}
+
 export function sanitizeName(input: unknown): string | null {
   if (typeof input !== "string") return null;
   const cleaned = input

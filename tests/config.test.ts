@@ -9,8 +9,18 @@ describe("session config", () => {
       end: "19:45",
       intervalMinutes: 15,
       timeZone: "America/New_York",
-      quickNames: ["Lee", "April", "Reta", "Ethan"],
+      quickNames: ["Alex", "Jordan", "Riley", "Casey"],
+      hostName: "Alex",
+      placeName: "the household",
+      placeDetail: "",
     });
+  });
+
+  it("accepts a place detail and rejects markup in one", () => {
+    expect(parseConfig({ PLACE_DETAIL: "Example City" }).placeDetail).toBe("Example City");
+    expect(parseConfig({ PLACE_DETAIL: "" }).placeDetail).toBe("");
+    expect(() => parseConfig({ PLACE_DETAIL: "<script>" })).toThrow(ConfigError);
+    expect(() => parseConfig({ HOST_NAME: "<script>" })).toThrow(ConfigError);
   });
 
   it("accepts a rescheduled date list", () => {
@@ -21,7 +31,7 @@ describe("session config", () => {
     expect(() => parseConfig({ SESSION_DATES: "2026-02-31" })).toThrow(ConfigError);
     expect(() => parseConfig({ SESSION_TIMEZONE: "Mars/Base" })).toThrow(ConfigError);
     expect(() => parseConfig({ SESSION_START: "20:00", SESSION_END: "09:00" })).toThrow(ConfigError);
-    expect(() => parseConfig({ QUICK_NAMES: "Lee,<script>" })).toThrow(ConfigError);
+    expect(() => parseConfig({ QUICK_NAMES: "Alex,<script>" })).toThrow(ConfigError);
     expect(() => parseConfig({ SESSION_INTERVAL_MINUTES: "0" })).toThrow(ConfigError);
   });
 });

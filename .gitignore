@@ -5,6 +5,8 @@ dist/
 .env
 .env.*
 !.env.example
+# Real database id, domain, and household names. Copy wrangler.toml to create it.
+wrangler.local.toml
 .wrangler/
 *.log
 .DS_Store

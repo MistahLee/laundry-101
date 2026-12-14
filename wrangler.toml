@@ -2,7 +2,13 @@ name = "laundry-101"
 main = "src/worker.ts"
 compatibility_date = "2026-12-01"
 workers_dev = true
-routes = [{ pattern = "laundry.elephantsweepertech.com", custom_domain = true }]
+
+# This file is the public template. Copy it to wrangler.local.toml (gitignored)
+# and put the real database id, custom domain, and household values there.
+# `npm run deploy` reads wrangler.local.toml, not this file.
+#
+# Custom domain, in wrangler.local.toml only:
+# routes = [{ pattern = "laundry.example.com", custom_domain = true }]
 
 [assets]
 directory = "./dist/client"
@@ -10,20 +16,25 @@ binding = "ASSETS"
 not_found_handling = "single-page-application"
 run_worker_first = ["/api/*"]
 
-# Replace database_id after `npx wrangler d1 create laundry-101`.
-# The placeholder is valid TOML so the file parses before the database exists.
+# Placeholder id. `npx wrangler d1 create laundry-101` prints the real one.
+# Put that id in wrangler.local.toml. This nil id is not a live database.
 [[d1_databases]]
 binding = "DB"
 database_name = "laundry-101"
-database_id = "d85b8473-2f8b-4c01-95d5-2a42fdf9497c"
+database_id = "00000000-0000-0000-0000-000000000000"
 migrations_dir = "migrations"
 
 [vars]
-WEBHOOK_URL = "https://api2.cursor.sh/automations/webhook/da1a0f13-d020-50ca-a7ce-4072555fba7b"
-PUBLIC_BASE_URL = "https://laundry.elephantsweepertech.com"
+# WEBHOOK_URL is a capability URL. Set it with `wrangler secret put WEBHOOK_URL`,
+# not in this file. WEBHOOK_SECRET is set the same way.
+# PUBLIC_BASE_URL is the origin used in manage links. Set it in wrangler.local.toml
+# when you attach a domain. Unset, the worker uses the request origin.
 SESSION_DATES = "2026-12-09,2026-12-10"
 SESSION_TIMEZONE = "America/New_York"
 SESSION_START = "09:00"
 SESSION_END = "19:45"
 SESSION_INTERVAL_MINUTES = "15"
-QUICK_NAMES = "Lee,April,Reta,Ethan"
+QUICK_NAMES = "Alex,Jordan,Riley,Casey"
+HOST_NAME = "Alex"
+PLACE_NAME = "the household"
+# PLACE_DETAIL = "Example City"

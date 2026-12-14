@@ -12,7 +12,7 @@
   --disabled-bg: #d9d3c7;
   --disabled-ink: #4a433c;
   --taken: #5c5348;
-  --serif: "Fraunces", "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif;
+  --serif: "Fraunces", "Iowan Old Style", Palatino, "Palatino Linotype", "Times New Roman", serif;
   --sans: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
 }
 

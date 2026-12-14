@@ -3,11 +3,11 @@ import { formatPhoneDisplay, isUuid, normalizePhone, sanitizeName } from "../src
 
 describe("names", () => {
   it("accepts household names and strips surrounding space", () => {
-    expect(sanitizeName("  April  ")).toBe("April");
+    expect(sanitizeName("  Jordan  ")).toBe("Jordan");
     expect(sanitizeName("Mary-Jane")).toBe("Mary-Jane");
     expect(sanitizeName("O'Brien")).toBe("O'Brien");
     expect(sanitizeName("José")).toBe("José");
-    expect(sanitizeName("April\nLee")).toBe("April Lee");
+    expect(sanitizeName("Jordan\nAlex")).toBe("Jordan Alex");
   });
 
   it("rejects empty, oversized, and unsafe names", () => {
@@ -25,10 +25,10 @@ describe("phone numbers", () => {
     expect(normalizePhone(undefined)).toEqual({ ok: true });
     expect(normalizePhone("")).toEqual({ ok: true });
     expect(normalizePhone("   ")).toEqual({ ok: true });
-    expect(normalizePhone("4045550199")).toEqual({ ok: true, phone: "+14045550199" });
-    expect(normalizePhone("(404) 555-0199")).toEqual({ ok: true, phone: "+14045550199" });
-    expect(normalizePhone("+1 404 555 0199")).toEqual({ ok: true, phone: "+14045550199" });
-    expect(formatPhoneDisplay("+14045550199")).toBe("(404) 555-0199");
+    expect(normalizePhone("2025550148")).toEqual({ ok: true, phone: "+12025550148" });
+    expect(normalizePhone("(202) 555-0148")).toEqual({ ok: true, phone: "+12025550148" });
+    expect(normalizePhone("+1 202 555 0148")).toEqual({ ok: true, phone: "+12025550148" });
+    expect(formatPhoneDisplay("+12025550148")).toBe("(202) 555-0148");
   });
 
   it("rejects numbers that are not a US mobile number", () => {
@@ -36,8 +36,8 @@ describe("phone numbers", () => {
     expect(normalizePhone("555-0199")).toEqual({ ok: false });
     expect(normalizePhone("call me")).toEqual({ ok: false });
     expect(normalizePhone("000-555-0199")).toEqual({ ok: false });
-    expect(normalizePhone("404-155-0199")).toEqual({ ok: false });
-    expect(normalizePhone("404-555-0199 ext 2")).toEqual({ ok: false });
+    expect(normalizePhone("202-155-0148")).toEqual({ ok: false });
+    expect(normalizePhone("202-555-0148 ext 2")).toEqual({ ok: false });
   });
 });
 

@@ -1,11 +1,15 @@
 import { useEffect, useState } from "react";
 import type { BookingJson } from "../../src/contract";
-import { getBooking } from "./api";
+import type { ScheduleJson } from "../../src/contract";
+import { getBooking, getSchedule } from "./api";
+import { branding } from "./branding";
 import { rememberBooking } from "./memory";
 
 export function Confirmed({ token, fresh }: { token: string; fresh: BookingJson | null }) {
   const [booking, setBooking] = useState<BookingJson | null>(fresh?.token === token ? fresh : null);
+  const [schedule, setSchedule] = useState<ScheduleJson | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const copy = branding(schedule);
 
   useEffect(() => {
     if (fresh?.token === token) {
@@ -31,6 +35,18 @@ export function Confirmed({ token, fresh }: { token: string; fresh: BookingJson 
     if (booking) rememberBooking(booking);
   }, [booking]);
 
+  useEffect(() => {
+    let cancel = false;
+    getSchedule()
+      .then((data) => {
+        if (!cancel) setSchedule(data);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancel = true;
+    };
+  }, []);
+
   if (error) {
     return (
       <div className="sheet-body">
@@ -52,16 +68,19 @@ export function Confirmed({ token, fresh }: { token: string; fresh: BookingJson 
 
   return (
     <div className="sheet-body">
-      <p className="eyebrow">Macdonald household · Roswell, Georgia</p>
+      <p className="eyebrow">{copy.eyebrow}</p>
       <p className="kicker">Laundry 101</p>
       <h1 id="page-title" tabIndex={-1}>You're enrolled</h1>
       <p className="enrolled-name">{booking.name}</p>
       <p className="enrolled-time">{booking.slot}</p>
-      <p>Fifteen minutes at the Macdonald household in Roswell.</p>
+      <p>
+        Fifteen minutes at {copy.placeName}
+        {copy.placeDetail.trim() ? ` in ${copy.placeDetail.trim()}` : ""}.
+      </p>
       {booking.phone ? (
-        <p>Lee will confirm by text.</p>
+        <p>{copy.hostName} will confirm by text.</p>
       ) : (
-        <p>You didn't leave a number, so Lee may not be able to text. Your time is still held. Use Change time if you'd like to add one.</p>
+        <p>You didn't leave a number, so {copy.hostName} may not be able to text. Your time is still held. Use Change time if you'd like to add one.</p>
       )}
       <div className="stack">
         <a className="button" href={`/api/bookings/${encodeURIComponent(booking.token)}/laundry-101.ics`}>Add to calendar</a>
