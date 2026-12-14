@@ -1,0 +1,426 @@
+:root {
+  color-scheme: light;
+  --paper: #fbf7f0;
+  --table: #e7dfd1;
+  --ink: #241e18;
+  --muted: #5e5348;
+  --green: #1b4332;
+  --line: #e0d5c6;
+  --slot-line: #cfc4b4;
+  --white: #ffffff;
+  --danger: #8c2f2f;
+  --disabled-bg: #d9d3c7;
+  --disabled-ink: #4a433c;
+  --taken: #5c5348;
+  --serif: "Fraunces", "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif;
+  --sans: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+[hidden] { display: none !important; }
+
+html, body { margin: 0; }
+
+body {
+  min-height: 100dvh;
+  background-color: var(--paper);
+  background-image: linear-gradient(rgb(251 247 240 / 0.35), rgb(251 247 240 / 0.35)), url("/laundry-pair-900.webp");
+  background-position: 50% 72%;
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-attachment: scroll;
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+
+button, input, a { font: inherit; }
+
+.sheet {
+  width: min(100%, 32rem);
+  min-height: 100dvh;
+  margin: 0 auto;
+  background: rgb(251 247 240 / 0.62);
+}
+
+.sheet-body {
+  padding: 1.25rem 1.25rem 1.5rem;
+}
+
+.skip {
+  position: absolute;
+  left: 0.75rem;
+  top: -4rem;
+  background: var(--green);
+  color: var(--white);
+  padding: 0.5rem 0.75rem;
+  z-index: 5;
+}
+
+.skip:focus { top: 0.5rem; }
+
+.eyebrow {
+  margin: 0 0 1.1rem;
+  color: var(--muted);
+  font-size: 0.98rem;
+}
+
+.kicker {
+  margin: 0 0 0.35rem;
+  color: var(--green);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+h1, h2, .enrolled-name, .enrolled-time {
+  font-family: var(--serif);
+  font-weight: 560;
+  letter-spacing: -0.02em;
+}
+
+h1 {
+  margin: 0 0 0.75rem;
+  font-size: 2.55rem;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+h1:focus { outline: none; }
+
+h2 {
+  margin: 1.35rem 0 0.35rem;
+  font-size: 1.35rem;
+}
+
+.lede { margin: 0 0 0.35rem; font-size: 1.12rem; }
+
+.topics {
+  list-style: none;
+  margin: 0.4rem 0 1rem;
+  padding: 0;
+}
+
+.topics li {
+  position: relative;
+  padding: 0.62rem 0 0.62rem 1.15rem;
+  border-top: 1px solid var(--line);
+}
+
+.topics li:last-child { border-bottom: 1px solid var(--line); }
+
+.topics li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 1.05rem;
+  width: 0.42rem;
+  height: 0.42rem;
+  border-radius: 50%;
+  background: var(--green);
+}
+
+.button {
+  display: flex;
+  width: 100%;
+  min-height: 52px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 0.85rem;
+  padding: 0.7rem 1rem;
+  border: 1.5px solid var(--green);
+  border-radius: 999px;
+  background: var(--green);
+  color: var(--white);
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:disabled {
+  border-color: var(--disabled-bg);
+  background: var(--disabled-bg);
+  color: var(--disabled-ink);
+  cursor: not-allowed;
+}
+
+.button-secondary {
+  background: rgb(255 255 255 / 0.85);
+  color: var(--green);
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 0 0 0.15rem;
+  color: var(--green);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.back-link::before {
+  content: "‹";
+  margin-right: 0.3rem;
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.days, .segmented, .slots, .name-options {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.days, .segmented { margin-top: 1rem; }
+
+.days { grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); }
+
+.segmented { grid-template-columns: repeat(3, 1fr); }
+
+.day, .segmented button, .slot, .name-options button {
+  min-height: 44px;
+  border: 1.5px solid var(--slot-line);
+  border-radius: 12px;
+  background: var(--white);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.day, .segmented button { font-weight: 700; }
+
+.day[aria-pressed="true"],
+.segmented button[aria-pressed="true"],
+.name-options button[aria-checked="true"],
+.slot[aria-pressed="true"] {
+  border-color: var(--green);
+  background: var(--green);
+  color: var(--white);
+}
+
+.slot:disabled {
+  border-style: dashed;
+  background: #f3eee6;
+  color: var(--taken);
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+
+.slots { grid-template-columns: repeat(3, 1fr); gap: 0.4rem; margin-top: 0.35rem; }
+
+.slot { font-variant-numeric: tabular-nums; font-weight: 600; }
+
+.hint, .optional { color: var(--muted); }
+
+.hint { margin: 0.45rem 0 0; font-size: 0.95rem; }
+
+.optional { font-weight: 400; }
+
+.holding {
+  margin: 0.8rem 0 0;
+  padding: 0.75rem 0.85rem;
+  border-left: 3px solid var(--green);
+  background: #f3eee4;
+}
+
+fieldset.names {
+  margin: 1.35rem 0 0;
+  padding: 0;
+  border: 0;
+}
+
+legend { font-weight: 700; padding: 0; }
+
+.name-options { margin-top: 0.55rem; grid-template-columns: repeat(2, 1fr); }
+
+.name-options button { white-space: nowrap; }
+
+.name-options button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+.field { margin-top: 1rem; }
+
+.field label { display: block; margin-bottom: 0.35rem; font-weight: 700; }
+
+.field input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.65rem 0.75rem;
+  border: 1.5px solid var(--slot-line);
+  border-radius: 12px;
+  background: var(--white);
+  color: var(--ink);
+  font-size: 1rem;
+}
+
+.error { color: var(--danger); font-weight: 700; }
+
+.text-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--green);
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.schedule-actions {
+  padding: 0.55rem 1.25rem calc(0.6rem + env(safe-area-inset-bottom));
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+}
+
+.schedule-actions .button { margin-top: 0.4rem; min-height: 48px; }
+
+.summary { margin: 0; font-size: 0.98rem; }
+
+.enrolled-name {
+  margin: 0.4rem 0 0;
+  font-size: 2rem;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.enrolled-time {
+  margin: 0.15rem 0 0.8rem;
+  font-size: 1.45rem;
+  line-height: 1.25;
+}
+
+.stack { display: flex; flex-direction: column; margin-top: 0.4rem; }
+
+.quiet-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin-top: 0.35rem;
+  color: var(--green);
+  font-weight: 700;
+  text-align: center;
+}
+
+.noscript {
+  max-width: 32rem;
+  margin: 0 auto;
+  padding: 1rem 1.25rem 0;
+}
+
+:focus-visible {
+  outline: 3px solid var(--green);
+  outline-offset: 2px;
+}
+
+@media (max-width: 719px) {
+  .schedule-actions {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 3;
+    width: min(100%, 32rem);
+    margin: 0 auto;
+  }
+
+  .schedule-page { padding-bottom: 7.5rem; }
+}
+
+@media (min-width: 720px) {
+  body {
+    background: var(--table);
+    padding: 2.5rem 1rem 3rem;
+  }
+
+  .sheet {
+    min-height: auto;
+    border: 1px solid #d9d0c2;
+    border-radius: 18px;
+  }
+}
+
+@media (forced-colors: active) {
+  .button, .slot, .day, .segmented button, .name-options button {
+    border: 1px solid ButtonText;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; }
+}
+
+/* Name question comes first on the schedule screen. */
+h1.question {
+  margin-top: 0.25rem;
+  font-size: 2rem;
+}
+
+.names-first {
+  margin: 0;
+}
+
+.names-first .name-options {
+  margin-top: 0.75rem;
+}
+
+.names-first .name-options button {
+  min-height: 60px;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.times-heading {
+  margin-top: 1.75rem;
+  font-size: 1.6rem;
+}
+
+@media (max-width: 719px) {
+  /* Keep the last fields clear of the fixed Submit bar. */
+  .schedule-page .sheet-body { padding-bottom: 8.5rem; }
+}
+
+@media (min-width: 720px) {
+  body {
+    background-color: var(--table);
+    background-image: linear-gradient(rgb(231 223 209 / 0.42), rgb(231 223 209 / 0.42)), url("/laundry-pair-1600.webp");
+  }
+
+  .sheet {
+    background: rgb(251 247 240 / 0.92);
+    box-shadow: 0 18px 50px rgb(36 30 24 / 0.18);
+  }
+}
+
+/* Returning visitors: welcome back on the pitch, "Not <name>?" on the schedule. */
+.welcome-back {
+  margin: 0 0 1.35rem;
+  padding: 1rem 1.1rem 1.1rem;
+  border: 1.5px solid var(--green);
+  border-radius: 16px;
+  background: rgb(255 255 255 / 0.82);
+}
+
+.welcome-back-title {
+  margin: 0 0 0.25rem;
+  font-size: 1.5rem;
+  overflow-wrap: anywhere;
+}
+
+.welcome-back-slot { margin: 0; }
+
+.welcome-back-actions {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+}
+
+@media (min-width: 400px) {
+  .welcome-back-actions { grid-template-columns: 1fr 1fr; }
+}
+
+.welcome-back-actions .button { margin-top: 0; min-height: 48px; }
+
+.not-me { margin: 0.6rem 0 0; text-align: right; }

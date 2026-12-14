@@ -1,0 +1,29 @@
+name = "laundry-101"
+main = "src/worker.ts"
+compatibility_date = "2026-12-01"
+workers_dev = true
+routes = [{ pattern = "laundry.elephantsweepertech.com", custom_domain = true }]
+
+[assets]
+directory = "./dist/client"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*"]
+
+# Replace database_id after `npx wrangler d1 create laundry-101`.
+# The placeholder is valid TOML so the file parses before the database exists.
+[[d1_databases]]
+binding = "DB"
+database_name = "laundry-101"
+database_id = "d85b8473-2f8b-4c01-95d5-2a42fdf9497c"
+migrations_dir = "migrations"
+
+[vars]
+WEBHOOK_URL = "https://api2.cursor.sh/automations/webhook/da1a0f13-d020-50ca-a7ce-4072555fba7b"
+PUBLIC_BASE_URL = "https://laundry.elephantsweepertech.com"
+SESSION_DATES = "2026-12-09,2026-12-10"
+SESSION_TIMEZONE = "America/New_York"
+SESSION_START = "09:00"
+SESSION_END = "19:45"
+SESSION_INTERVAL_MINUTES = "15"
+QUICK_NAMES = "Lee,April,Reta,Ethan"
