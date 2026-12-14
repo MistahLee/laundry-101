@@ -16,6 +16,9 @@ export interface Env {
   SESSION_INTERVAL_MINUTES?: string | number;
   QUICK_NAMES?: string;
   PUBLIC_BASE_URL?: string;
+  HOST_NAME?: string;
+  PLACE_NAME?: string;
+  PLACE_DETAIL?: string;
 }
 
 type WaitContext = { waitUntil(promise: Promise<unknown>): void };
@@ -29,12 +32,15 @@ function envMap(env: Env) {
     SESSION_INTERVAL_MINUTES: env.SESSION_INTERVAL_MINUTES,
     QUICK_NAMES: env.QUICK_NAMES,
     PUBLIC_BASE_URL: env.PUBLIC_BASE_URL,
+    HOST_NAME: env.HOST_NAME,
+    PLACE_NAME: env.PLACE_NAME,
+    PLACE_DETAIL: env.PLACE_DETAIL,
   };
 }
 
 const worker = {
   async fetch(request: Request, env: Env, ctx: WaitContext): Promise<Response> {
-    const log = createLogger(env.WEBHOOK_SECRET);
+    const log = createLogger(env.WEBHOOK_SECRET, console.log, [env.WEBHOOK_URL]);
     try {
       if (!env.DB) {
         log("startup_error", { message: "database binding missing" });

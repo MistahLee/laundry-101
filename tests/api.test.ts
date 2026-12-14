@@ -15,7 +15,7 @@ describe("booking API", () => {
     const slot = afternoon();
     const responses = await Promise.all(
       Array.from({ length: 8 }, (_, index) =>
-        postBooking(ctx.app, { name: "Lee", slotIso: slot.slotIso }, `203.0.113.${index + 1}`),
+        postBooking(ctx.app, { name: "Alex", slotIso: slot.slotIso }, `203.0.113.${index + 1}`),
       ),
     );
     const statuses = responses.map((response) => response.status).sort();
@@ -35,14 +35,14 @@ describe("booking API", () => {
     });
     const ctx = createTestContext({ deliver: () => gate });
     const slot = afternoon();
-    const response = await postBooking(ctx.app, { name: "  April  ", slotIso: slot.slotIso, phone: "(404) 555-0199" });
+    const response = await postBooking(ctx.app, { name: "  Jordan  ", slotIso: slot.slotIso, phone: "(202) 555-0148" });
     expect(response.status).toBe(201);
     const body = await response.json();
     expect(body).toMatchObject({
-      name: "April",
+      name: "Jordan",
       slot: "Wed Dec 9, 3:15 PM ET",
       slotIso: slot.slotIso,
-      phone: "+14045550199",
+      phone: "+12025550148",
     });
     expect((await ctx.store.getBooking(body.token))?.webhookStatus).toBe("pending");
     release({ status: "failed", attempts: 3, error: "HTTP 500" });
@@ -51,6 +51,8 @@ describe("booking API", () => {
     expect(saved?.webhookStatus).toBe("failed");
     expect(saved?.webhookError).toBe("HTTP 500");
     expect(response.headers.get("x-content-type-options")).toBe("nosniff");
+    expect(response.headers.get("referrer-policy")).toBe("no-referrer");
+    expect(response.headers.get("permissions-policy")).toContain("camera=()");
     ctx.close();
   });
 
@@ -63,7 +65,7 @@ describe("booking API", () => {
         throw new Error(`Authorization: Bearer ${secret}`);
       },
     });
-    const response = await postBooking(ctx.app, { name: "Reta", slotIso: afternoon().slotIso });
+    const response = await postBooking(ctx.app, { name: "Riley", slotIso: afternoon().slotIso });
     const body = await response.json();
     await ctx.flush();
     expect(response.status).toBe(201);
@@ -79,20 +81,20 @@ describe("booking API", () => {
     const past = lessonSlot("Wed Dec 9, 9:00 AM ET");
     const open = lessonSlot("Wed Dec 9, 10:15 AM ET");
     expect((await postBooking(ctx.app, { name: "<script>", slotIso: open.slotIso })).status).toBe(400);
-    expect((await postBooking(ctx.app, { name: "Ethan", slotIso: past.slotIso })).status).toBe(400);
-    expect((await postBooking(ctx.app, { name: "Ethan", slotIso: "2026-12-09T10:20:00-05:00" })).status).toBe(400);
-    expect((await postBooking(ctx.app, { name: "Ethan", slotIso: open.slotIso, phone: "12" })).status).toBe(400);
-    const honeypot = await postBooking(ctx.app, { name: "Ethan", slotIso: open.slotIso, website: "https://spam.example" });
+    expect((await postBooking(ctx.app, { name: "Casey", slotIso: past.slotIso })).status).toBe(400);
+    expect((await postBooking(ctx.app, { name: "Casey", slotIso: "2026-12-09T10:20:00-05:00" })).status).toBe(400);
+    expect((await postBooking(ctx.app, { name: "Casey", slotIso: open.slotIso, phone: "12" })).status).toBe(400);
+    const honeypot = await postBooking(ctx.app, { name: "Casey", slotIso: open.slotIso, website: "https://spam.example" });
     expect(honeypot.status).toBe(400);
     expect(await ctx.store.listBookedSlotIsos()).toEqual([]);
     expect(ctx.delivered).toEqual([]);
 
-    const booked = await postBooking(ctx.app, { name: "Ethan", slotIso: open.slotIso });
+    const booked = await postBooking(ctx.app, { name: "Casey", slotIso: open.slotIso });
     expect(booked.status).toBe(201);
     const bookedBody = await booked.json();
     await ctx.flush();
     expect(ctx.delivered[0]).toEqual({
-      name: "Ethan",
+      name: "Casey",
       slot: "Wed Dec 9, 10:15 AM ET",
       slotIso: open.slotIso,
       manageUrl: `http://localhost/booked/${bookedBody.token}`,
@@ -106,18 +108,18 @@ describe("booking API", () => {
     const firstSlot = lessonSlot("Wed Dec 9, 3:15 PM ET");
     const nextSlot = lessonSlot("Thu Dec 10, 10:00 AM ET");
     const heldSlot = lessonSlot("Thu Dec 10, 11:00 AM ET");
-    const created = await postBooking(ctx.app, { name: "Lee", slotIso: firstSlot.slotIso });
+    const created = await postBooking(ctx.app, { name: "Alex", slotIso: firstSlot.slotIso });
     const createdBody = await created.json();
-    const other = await postBooking(ctx.app, { name: "April", slotIso: heldSlot.slotIso }, "203.0.113.20");
+    const other = await postBooking(ctx.app, { name: "Jordan", slotIso: heldSlot.slotIso }, "203.0.113.20");
     expect(other.status).toBe(201);
-    const moved = await postBooking(ctx.app, { name: "Lee", slotIso: nextSlot.slotIso, token: createdBody.token });
+    const moved = await postBooking(ctx.app, { name: "Alex", slotIso: nextSlot.slotIso, token: createdBody.token });
     expect(moved.status).toBe(200);
     expect(await moved.json()).toMatchObject({ token: createdBody.token, slot: "Thu Dec 10, 10:00 AM ET" });
-    const replacement = await postBooking(ctx.app, { name: "Reta", slotIso: firstSlot.slotIso }, "203.0.113.21");
+    const replacement = await postBooking(ctx.app, { name: "Riley", slotIso: firstSlot.slotIso }, "203.0.113.21");
     expect(replacement.status).toBe(201);
     const conflict = await postBooking(
       ctx.app,
-      { name: "Lee", slotIso: heldSlot.slotIso, token: createdBody.token },
+      { name: "Alex", slotIso: heldSlot.slotIso, token: createdBody.token },
       "203.0.113.22",
     );
     expect(conflict.status).toBe(409);
@@ -141,21 +143,21 @@ describe("booking API", () => {
   it("rate limits an address and still lets another address book", async () => {
     const ctx = createTestContext({ maxAttempts: 2 });
     const slots = ["Wed Dec 9, 9:00 AM ET", "Wed Dec 9, 9:15 AM ET", "Wed Dec 9, 9:30 AM ET"].map((label) => lessonSlot(label));
-    expect((await postBooking(ctx.app, { name: "Lee", slotIso: slots[0]?.slotIso }, "198.51.100.10")).status).toBe(201);
-    expect((await postBooking(ctx.app, { name: "Lee", slotIso: slots[1]?.slotIso }, "198.51.100.10")).status).toBe(201);
-    const limited = await postBooking(ctx.app, { name: "Lee", slotIso: slots[2]?.slotIso }, "198.51.100.10");
+    expect((await postBooking(ctx.app, { name: "Alex", slotIso: slots[0]?.slotIso }, "198.51.100.10")).status).toBe(201);
+    expect((await postBooking(ctx.app, { name: "Alex", slotIso: slots[1]?.slotIso }, "198.51.100.10")).status).toBe(201);
+    const limited = await postBooking(ctx.app, { name: "Alex", slotIso: slots[2]?.slotIso }, "198.51.100.10");
     expect(limited.status).toBe(429);
-    expect((await postBooking(ctx.app, { name: "April", slotIso: slots[2]?.slotIso }, "198.51.100.11")).status).toBe(201);
+    expect((await postBooking(ctx.app, { name: "Jordan", slotIso: slots[2]?.slotIso }, "198.51.100.11")).status).toBe(201);
     ctx.close();
   });
 
   it("adds a manage link on the public domain to new bookings and rebookings", async () => {
-    const publicBase = "https://laundry-101.macdonald-household.workers.dev";
+    const publicBase = "https://laundry.example.com";
     const ctx = createTestContext({ publicBaseUrl: publicBase });
-    const created = await postBooking(ctx.app, { name: "Lee", slotIso: afternoon().slotIso });
+    const created = await postBooking(ctx.app, { name: "Alex", slotIso: afternoon().slotIso });
     const createdBody = await created.json();
     const moved = await postBooking(ctx.app, {
-      name: "Lee",
+      name: "Alex",
       slotIso: lessonSlot("Thu Dec 10, 10:00 AM ET").slotIso,
       token: createdBody.token,
     });
@@ -174,7 +176,7 @@ describe("booking API", () => {
     const response = await ctx.app.request("https://preview.example.test/api/bookings", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ name: "April", slotIso: afternoon().slotIso }),
+      body: JSON.stringify({ name: "Jordan", slotIso: afternoon().slotIso }),
     });
     const body = await response.json();
     await ctx.flush();
@@ -203,14 +205,14 @@ describe("booking API", () => {
       log: createLogger(secret, (line) => lines.push(line)),
     });
     const slot = afternoon();
-    const response = await postBooking(app, { name: "April", slotIso: slot.slotIso });
+    const response = await postBooking(app, { name: "Jordan", slotIso: slot.slotIso });
     expect(response.status).toBe(201);
     await Promise.all(pending);
     expect(fetchImpl).toHaveBeenCalledOnce();
     const headers = new Headers(fetchImpl.mock.calls[0]?.[1]?.headers);
     expect(headers.get("authorization")).toBe(`Bearer ${secret}`);
     expect(JSON.parse(String(fetchImpl.mock.calls[0]?.[1]?.body))).toMatchObject({
-      name: "April",
+      name: "Jordan",
       slot: "Wed Dec 9, 3:15 PM ET",
       slotIso: slot.slotIso,
     });
