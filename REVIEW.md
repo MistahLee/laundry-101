@@ -124,7 +124,7 @@ No dependency was upgraded in this pass. Audit output is a point in time. Re-run
 
 ## License
 
-This repository has no `LICENSE` file, on purpose, until you choose one. With no license, people can look at the code and you have not granted them the right to copy it. That is a reasonable holding state. Before you make the repository public, add a license if you want the project to be reusable. MIT is the usual choice for a small portfolio app. Apache-2.0 is the alternative if you want an explicit patent grant. Either way, add the file yourself when you decide. This review does not add one.
+MIT was chosen. The terms are in `LICENSE` at the repository root.
 
 ## Lessons for a ride-booking sibling
 

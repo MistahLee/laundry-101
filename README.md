@@ -163,4 +163,4 @@ The live page ships with `<meta name="robots" content="noindex">` and a `robots.
 
 ## License
 
-This repository does not include a license file. Until one is added, the default is that you can read the code and no reuse is granted. Add a license before making the repository public if other people should be able to use it. A suggestion is in REVIEW.md.
+Licensed under the [MIT License](LICENSE).
