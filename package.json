@@ -13,7 +13,7 @@
     "typecheck": "tsc --noEmit",
     "test": "tsc --noEmit && TZ=UTC NODE_OPTIONS='--disable-warning=ExperimentalWarning' vitest run",
     "webhook:test": "NODE_OPTIONS='--disable-warning=ExperimentalWarning' tsx scripts/webhook-test.ts",
-    "deploy": "npm run build && wrangler deploy",
+    "deploy": "npm run build && tsx scripts/deploy.ts && wrangler deploy --config wrangler.local.toml",
     "db:migrate:local": "wrangler d1 migrations apply laundry-101 --local",
     "db:migrate:remote": "wrangler d1 migrations apply laundry-101 --remote"
   },

@@ -1,16 +1,12 @@
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] as const;
 
-export type WallTime = {
-  year: number;
-  month: number;
-  day: number;
-  hour: number;
-  minute: number;
-  second: number;
-};
+const zonedFormatters = new Map<string, Intl.DateTimeFormat>();
+let utcDayFormatter: Intl.DateTimeFormat | undefined;
 
-export function zonedParts(instant: Date, timeZone: string): WallTime {
+function zonedFormatter(timeZone: string): Intl.DateTimeFormat {
+  const cached = zonedFormatters.get(timeZone);
+  if (cached) return cached;
   const formatter = new Intl.DateTimeFormat("en-US", {
     timeZone,
     hourCycle: "h23",
@@ -21,8 +17,32 @@ export function zonedParts(instant: Date, timeZone: string): WallTime {
     minute: "2-digit",
     second: "2-digit",
   });
+  zonedFormatters.set(timeZone, formatter);
+  return formatter;
+}
+
+function dayFormatter(): Intl.DateTimeFormat {
+  utcDayFormatter ??= new Intl.DateTimeFormat("en-US", {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    timeZone: "UTC",
+  });
+  return utcDayFormatter;
+}
+
+export type WallTime = {
+  year: number;
+  month: number;
+  day: number;
+  hour: number;
+  minute: number;
+  second: number;
+};
+
+export function zonedParts(instant: Date, timeZone: string): WallTime {
   const map: Record<string, string> = {};
-  for (const part of formatter.formatToParts(instant)) {
+  for (const part of zonedFormatter(timeZone).formatToParts(instant)) {
     if (part.type !== "literal") map[part.type] = part.value;
   }
   let year = Number(map.year);
@@ -51,7 +71,7 @@ export function timeZoneOffsetMinutes(instant: Date, timeZone: string): number {
 /**
  * Convert a wall-clock time in `timeZone` to a UTC instant.
  * Returns null when that clock time does not exist (a daylight-saving gap).
- * When a clock time happens twice, the earlier offset is used.
+ * When a clock time happens twice, the earlier instant is used.
  */
 export function zonedWallToUtc(
   year: number,
@@ -99,12 +119,7 @@ export function monthShort(month: number): string {
 }
 
 export function longDayLabel(year: number, month: number, day: number): string {
-  return new Intl.DateTimeFormat("en-US", {
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(Date.UTC(year, month - 1, day)));
+  return dayFormatter().format(new Date(Date.UTC(year, month - 1, day)));
 }
 
 export function parseClock(value: string): { hour: number; minute: number } | null {

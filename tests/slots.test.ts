@@ -50,6 +50,26 @@ describe("lesson slots", () => {
     expect(changeover.at(-1)?.slotIso).toBe("2026-03-08T03:00:00-04:00");
   });
 
+  it("emits the earlier instant once when the fall clock repeats", () => {
+    const changeover = generateSlots({
+      ...config,
+      dates: ["2026-11-01"],
+      start: "01:00",
+      end: "02:00",
+      intervalMinutes: 30,
+    });
+    expect(changeover.map((slot) => slot.slotIso)).toEqual([
+      "2026-11-01T01:00:00-04:00",
+      "2026-11-01T01:30:00-04:00",
+      "2026-11-01T02:00:00-05:00",
+    ]);
+  });
+
+  it("names the hours after the configured time zone", () => {
+    const london = buildSchedule({ ...config, timeZone: "Europe/London", dates: ["2026-12-09"] }, 0, []);
+    expect(london.hoursLabel).toBe("9:00 AM to 7:45 PM Europe/London");
+  });
+
   it("treats a slot as past once its Eastern start time has arrived", () => {
     const nine = wednesday[0];
     if (!nine) throw new Error("missing 9:00 AM");
@@ -64,7 +84,10 @@ describe("lesson slots", () => {
     expect(atStart.days[1]?.slots[0]?.status).toBe("open");
     expect(atStart.datesLabel).toBe("Wednesday, December 9 and Thursday, December 10, 2026");
     expect(atStart.hoursLabel).toBe("9:00 AM to 7:45 PM Eastern");
-    expect(atStart.quickNames).toEqual(["Lee", "April", "Reta", "Ethan"]);
+    expect(atStart.quickNames).toEqual(["Alex", "Jordan", "Riley", "Casey"]);
+    expect(atStart.hostName).toBe("Alex");
+    expect(atStart.placeName).toBe("the household");
+    expect(atStart.placeDetail).toBe("");
   });
 
   it("assigns morning, afternoon, and evening from the hour", () => {

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { BookingJson } from "../../src/contract";
 import type { ScheduleJson } from "../../src/contract";
 import { getBooking, getSchedule } from "./api";
+import { branding } from "./branding";
 import { forgetRememberedToken, readRemembered } from "./memory";
 
 const topics = [
@@ -45,6 +46,8 @@ export function Pitch() {
     };
   }, []);
 
+  const copy = branding(schedule);
+
   return (
     <div className="sheet-body">
       {mine && (
@@ -57,12 +60,12 @@ export function Pitch() {
           </div>
         </section>
       )}
-      <p className="eyebrow">Macdonald household · Roswell, Georgia</p>
+      <p className="eyebrow">{copy.eyebrow}</p>
       <p className="kicker">Laundry 101</p>
       <h1 id="page-title" tabIndex={-1}>You're invited</h1>
       <p className="lede">
-        Lee Macdonald is teaching a 15-minute lesson on the new LG washer and dryer.
-        It will be at the Macdonald household, one person at a time, at the machines.
+        {copy.hostName} is teaching a 15-minute lesson on the washer and dryer.
+        It will be at {copy.placeName}, one person at a time, at the machines.
       </p>
       <h2>What we'll cover</h2>
       <ul className="topics">
@@ -75,7 +78,7 @@ export function Pitch() {
           ? `Sessions are on ${schedule.datesLabel}, ${schedule.hoursLabel}.`
           : "Each session is 15 minutes. Times are Eastern."}
       </p>
-      <p>After you sign up, Lee will confirm by text.</p>
+      <p>After you sign up, {copy.hostName} will confirm by text.</p>
       <a className="button" href="/schedule">Pick a time</a>
     </div>
   );

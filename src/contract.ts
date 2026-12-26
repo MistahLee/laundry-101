@@ -21,6 +21,9 @@ export type ScheduleJson = {
   datesLabel: string;
   hoursLabel: string;
   quickNames: string[];
+  hostName: string;
+  placeName: string;
+  placeDetail: string;
   days: DayJson[];
 };
 
