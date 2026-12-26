@@ -232,8 +232,6 @@ fieldset.names {
   border: 0;
 }
 
-legend { font-weight: 700; padding: 0; }
-
 .name-options { margin-top: 0.55rem; grid-template-columns: repeat(2, 1fr); }
 
 .name-options button { white-space: nowrap; }
@@ -347,11 +345,6 @@ legend { font-weight: 700; padding: 0; }
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  * { scroll-behavior: auto !important; }
-}
-
-/* Name question comes first on the schedule screen. */
 h1.question {
   margin-top: 0.25rem;
   font-size: 2rem;
@@ -377,7 +370,6 @@ h1.question {
 }
 
 @media (max-width: 719px) {
-  /* Keep the last fields clear of the fixed Submit bar. */
   .schedule-page .sheet-body { padding-bottom: 8.5rem; }
 }
 
@@ -393,7 +385,6 @@ h1.question {
   }
 }
 
-/* Returning visitors: welcome back on the pitch, "Not <name>?" on the schedule. */
 .welcome-back {
   margin: 0 0 1.35rem;
   padding: 1rem 1.1rem 1.1rem;
