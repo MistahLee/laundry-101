@@ -14,29 +14,29 @@ describe("on-device memory", () => {
   beforeEach(() => window.localStorage.clear());
 
   it("stores and reads token, name, and phone under one versioned key", () => {
-    rememberBooking({ token, name: "April", phone: "+14045550199" });
+    rememberBooking({ token, name: "Jordan", phone: "+12025550148" });
     expect(MEMORY_KEY).toBe("laundry101.me.v1");
     expect(JSON.parse(window.localStorage.getItem(MEMORY_KEY) ?? "null")).toEqual({
       token,
-      name: "April",
-      phone: "+14045550199",
+      name: "Jordan",
+      phone: "+12025550148",
     });
-    expect(readRemembered()).toEqual({ token, name: "April", phone: "+14045550199" });
+    expect(readRemembered()).toEqual({ token, name: "Jordan", phone: "+12025550148" });
   });
 
   it("stores a missing phone as null", () => {
-    rememberBooking({ token, name: "Lee", phone: null });
-    expect(readRemembered()).toEqual({ token, name: "Lee", phone: null });
+    rememberBooking({ token, name: "Alex", phone: null });
+    expect(readRemembered()).toEqual({ token, name: "Alex", phone: null });
   });
 
   it("drops only the token when the booking is gone, keeping name and phone", () => {
-    rememberBooking({ token, name: "Reta", phone: "+14045550100" });
+    rememberBooking({ token, name: "Riley", phone: "+12025550100" });
     forgetRememberedToken();
-    expect(readRemembered()).toEqual({ token: null, name: "Reta", phone: "+14045550100" });
+    expect(readRemembered()).toEqual({ token: null, name: "Riley", phone: "+12025550100" });
   });
 
   it("clears everything", () => {
-    rememberBooking({ token, name: "Ethan", phone: null });
+    rememberBooking({ token, name: "Casey", phone: null });
     clearRemembered();
     expect(readRemembered()).toBeNull();
   });
@@ -47,6 +47,6 @@ describe("on-device memory", () => {
     window.localStorage.setItem(MEMORY_KEY, JSON.stringify({ token }));
     expect(readRemembered()).toBeNull();
     expect(readRemembered(null)).toBeNull();
-    expect(() => rememberBooking({ token, name: "Lee", phone: null }, null)).not.toThrow();
+    expect(() => rememberBooking({ token, name: "Alex", phone: null }, null)).not.toThrow();
   });
 });

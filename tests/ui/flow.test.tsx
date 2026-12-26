@@ -12,7 +12,10 @@ const schedule: ScheduleJson = {
   timeZone: "America/New_York",
   datesLabel: "Wednesday, December 9 and Thursday, December 10, 2026",
   hoursLabel: "9:00 AM to 7:45 PM Eastern",
-  quickNames: ["Lee", "April", "Reta", "Ethan"],
+  quickNames: ["Alex", "Jordan", "Riley", "Casey"],
+  hostName: "Alex",
+  placeName: "the household",
+  placeDetail: "",
   days: [
     {
       date: "2026-12-09",
@@ -82,13 +85,12 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-it("reads as an invitation to the Macdonald household", async () => {
+it("reads as an invitation", async () => {
   const user = userEvent.setup();
   render(<App />);
   expect(screen.getByRole("heading", { name: "You're invited" })).toBeInTheDocument();
-  expect(screen.getAllByText(/Macdonald household/).length).toBeGreaterThan(0);
-  expect(screen.getByText(/Lee Macdonald/)).toBeInTheDocument();
-  expect(screen.getByText(/LG washer and dryer/)).toBeInTheDocument();
+  expect(screen.getAllByText(/the household/).length).toBeGreaterThan(0);
+  expect(screen.getByText(/Alex is teaching a 15-minute lesson on the washer and dryer/)).toBeInTheDocument();
   for (const topic of ["Loading and sorting", "Choosing a cycle", "Cleaning the lint filter", "Keeping the washer fresh", "Quick questions"]) {
     expect(screen.getByRole("list").textContent).toContain(topic);
   }
@@ -107,12 +109,12 @@ it("asks which household member first, before the times", async () => {
   await user.click(screen.getByRole("link", { name: "Pick a time" }));
   const question = await screen.findByRole("heading", { level: 1, name: "Which household member are you?" });
   const times = screen.getByRole("heading", { name: "Pick a time" });
-  const april = screen.getByRole("radio", { name: "April" });
+  const jordan = screen.getByRole("radio", { name: "Jordan" });
   const slot = await screen.findByRole("button", { name: "Wednesday, December 9, 3:15 PM" });
   const phone = screen.getByLabelText(/Mobile phone/i);
   const follows = (a: Element, b: Element) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
-  expect(follows(question, april)).toBe(true);
-  expect(follows(april, times)).toBe(true);
+  expect(follows(question, jordan)).toBe(true);
+  expect(follows(jordan, times)).toBe(true);
   expect(follows(times, slot)).toBe(true);
   expect(follows(slot, phone)).toBe(true);
   expect(screen.queryByText("Who's coming?")).not.toBeInTheDocument();
@@ -136,17 +138,17 @@ it("books one selected time and confirms it", async () => {
   expect(screen.getByRole("button", { name: "Wednesday, December 9, 3:15 PM" })).toHaveAttribute("aria-pressed", "false");
   await user.click(screen.getByRole("button", { name: "Wednesday, December 9, 3:15 PM" }));
   expect(submit).toBeDisabled();
-  await user.click(screen.getByRole("radio", { name: "April" }));
+  await user.click(screen.getByRole("radio", { name: "Jordan" }));
   expect(submit).toBeEnabled();
-  await user.type(screen.getByLabelText(/Mobile phone/i), "404-555-0199");
+  await user.type(screen.getByLabelText(/Mobile phone/i), "202-555-0148");
   await user.click(submit);
   expect(await screen.findByRole("heading", { name: "You're enrolled" })).toBeInTheDocument();
-  expect(screen.getByText("April")).toBeInTheDocument();
+  expect(screen.getByText("Jordan")).toBeInTheDocument();
   expect(screen.getByText("Wed Dec 9, 3:15 PM ET")).toBeInTheDocument();
-  expect(screen.getByText("Lee will confirm by text.")).toBeInTheDocument();
+  expect(screen.getByText("Alex will confirm by text.")).toBeInTheDocument();
   expect(screen.getByRole("link", { name: "Add to calendar" })).toHaveAttribute("href", `/api/bookings/${token}/laundry-101.ics`);
   const body = JSON.parse(String(posts().at(-1)?.[1]?.body));
-  expect(body).toMatchObject({ name: "April", slotIso: "2026-12-09T15:15:00-05:00", phone: "+14045550199", website: "" });
+  expect(body).toMatchObject({ name: "Jordan", slotIso: "2026-12-09T15:15:00-05:00", phone: "+12025550148", website: "" });
   expect(body.token).toBeUndefined();
 });
 
@@ -180,17 +182,17 @@ it("changes a time with the same signup", async () => {
   render(<App />);
   await user.click(screen.getByRole("link", { name: "Pick a time" }));
   await user.click(await screen.findByRole("button", { name: "Wednesday, December 9, 3:15 PM" }));
-  await user.click(screen.getByRole("radio", { name: "April" }));
+  await user.click(screen.getByRole("radio", { name: "Jordan" }));
   await user.click(screen.getByRole("button", { name: "Submit" }));
   expect(await screen.findByText("Wed Dec 9, 3:15 PM ET")).toBeInTheDocument();
   await user.click(screen.getByRole("link", { name: "Change time" }));
-  expect(await screen.findByRole("radio", { name: "April", checked: true })).toBeInTheDocument();
+  expect(await screen.findByRole("radio", { name: "Jordan", checked: true })).toBeInTheDocument();
   await user.click(screen.getByRole("button", { name: "Thursday, December 10" }));
   await user.click(await screen.findByRole("button", { name: "Thursday, December 10, 10:00 AM" }));
   await user.click(screen.getByRole("button", { name: "Submit" }));
   expect(await screen.findByText("Thu Dec 10, 10:00 AM ET")).toBeInTheDocument();
   const body = JSON.parse(String(posts().at(-1)?.[1]?.body));
-  expect(body).toMatchObject({ name: "April", slotIso: "2026-12-10T10:00:00-05:00", token });
+  expect(body).toMatchObject({ name: "Jordan", slotIso: "2026-12-10T10:00:00-05:00", token });
 });
 
 describe("returning visitors", () => {
@@ -199,11 +201,11 @@ describe("returning visitors", () => {
 
   beforeEach(() => window.localStorage.clear());
 
-  async function bookApril(user: ReturnType<typeof userEvent.setup>) {
+  async function bookJordan(user: ReturnType<typeof userEvent.setup>) {
     await user.click(screen.getByRole("link", { name: "Pick a time" }));
     await user.click(await screen.findByRole("button", { name: "Wednesday, December 9, 3:15 PM" }));
-    await user.click(screen.getByRole("radio", { name: "April" }));
-    await user.type(screen.getByLabelText(/Mobile phone/i), "404-555-0199");
+    await user.click(screen.getByRole("radio", { name: "Jordan" }));
+    await user.type(screen.getByLabelText(/Mobile phone/i), "202-555-0148");
     await user.click(screen.getByRole("button", { name: "Submit" }));
     expect(await screen.findByRole("heading", { name: "You're enrolled" })).toBeInTheDocument();
   }
@@ -211,33 +213,33 @@ describe("returning visitors", () => {
   it("remembers a booking and welcomes the visitor back on the pitch", async () => {
     const user = userEvent.setup();
     render(<App />);
-    await bookApril(user);
-    expect(stored()).toEqual({ token, name: "April", phone: "+14045550199" });
+    await bookJordan(user);
+    expect(stored()).toEqual({ token, name: "Jordan", phone: "+12025550148" });
 
     await user.click(screen.getByRole("link", { name: "Back to the invitation" }));
-    expect(await screen.findByRole("heading", { name: "Welcome back, April" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Welcome back, Jordan" })).toBeInTheDocument();
     expect(screen.getByText("Wed Dec 9, 3:15 PM ET")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "View or manage" })).toHaveAttribute("href", `/booked/${token}`);
     expect(screen.getByRole("link", { name: "Change the time" })).toHaveAttribute("href", `/schedule?token=${token}`);
   });
 
   it("quietly drops a stored token that no longer exists but keeps name and phone", async () => {
-    remembered({ token, name: "Reta", phone: "+14045550100" });
+    remembered({ token, name: "Riley", phone: "+12025550100" });
     render(<App />);
     expect(await screen.findByRole("heading", { name: "You're invited" })).toBeInTheDocument();
-    await vi.waitFor(() => expect(stored()).toEqual({ token: null, name: "Reta", phone: "+14045550100" }));
+    await vi.waitFor(() => expect(stored()).toEqual({ token: null, name: "Riley", phone: "+12025550100" }));
     expect(screen.queryByText(/Welcome back/)).not.toBeInTheDocument();
   });
 
   it("prefills the stored name and phone and rebooks the stored booking", async () => {
     const user = userEvent.setup();
     render(<App />);
-    await bookApril(user);
+    await bookJordan(user);
     await user.click(screen.getByRole("link", { name: "Back to the invitation" }));
     await user.click(screen.getByRole("link", { name: "Pick a time" }));
 
-    expect(await screen.findByRole("radio", { name: "April", checked: true })).toBeInTheDocument();
-    expect(screen.getByLabelText(/Mobile phone/i)).toHaveValue("(404) 555-0199");
+    expect(await screen.findByRole("radio", { name: "Jordan", checked: true })).toBeInTheDocument();
+    expect(screen.getByLabelText(/Mobile phone/i)).toHaveValue("(202) 555-0148");
     expect(await screen.findByText(/Changing your time\. You currently have Wed Dec 9, 3:15 PM ET/)).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Thursday, December 10" }));
@@ -245,7 +247,7 @@ describe("returning visitors", () => {
     await user.click(screen.getByRole("button", { name: "Submit" }));
     expect(await screen.findByText("Thu Dec 10, 10:00 AM ET")).toBeInTheDocument();
     const body = JSON.parse(String(posts().at(-1)?.[1]?.body));
-    expect(body).toMatchObject({ name: "April", slotIso: "2026-12-10T10:00:00-05:00", token });
+    expect(body).toMatchObject({ name: "Jordan", slotIso: "2026-12-10T10:00:00-05:00", token });
     expect(posts()).toHaveLength(2);
   });
 
@@ -259,14 +261,14 @@ describe("returning visitors", () => {
 
   it("lets the visitor say it is not them, clearing the stored identity and the form", async () => {
     const user = userEvent.setup();
-    remembered({ token, name: "April", phone: "+14045550199" });
+    remembered({ token, name: "Jordan", phone: "+12025550148" });
     window.history.pushState({}, "", "/schedule");
     render(<App />);
-    expect(await screen.findByRole("radio", { name: "April", checked: true })).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Not April?" }));
-    expect(screen.getByRole("radio", { name: "April", checked: false })).toBeInTheDocument();
+    expect(await screen.findByRole("radio", { name: "Jordan", checked: true })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Not Jordan?" }));
+    expect(screen.getByRole("radio", { name: "Jordan", checked: false })).toBeInTheDocument();
     expect(screen.getByLabelText(/Mobile phone/i)).toHaveValue("");
     expect(stored()).toBeNull();
-    expect(screen.queryByRole("button", { name: "Not April?" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Not Jordan?" })).not.toBeInTheDocument();
   });
 });
