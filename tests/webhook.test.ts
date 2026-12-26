@@ -15,10 +15,10 @@ describe("webhook client", () => {
     const fetchImpl = vi.fn(async (_url: string, _init?: RequestInit) => new Response(null, { status: 204 }));
     const lines: string[] = [];
     const payload = bookingWebhookBody({
-      name: "April",
+      name: "Jordan",
       slot: "Wed Dec 9, 3:15 PM ET",
       slotIso: "2026-12-09T15:15:00-05:00",
-      manageUrl: "https://laundry-101.macdonald-household.workers.dev/booked/11111111-1111-4111-8111-111111111111",
+      manageUrl: "https://laundry.example.com/booked/11111111-1111-4111-8111-111111111111",
     });
     expect(Object.keys(payload)).toEqual(["name", "slot", "slotIso", "manageUrl"]);
     const result = await postJsonWebhook({
@@ -37,16 +37,16 @@ describe("webhook client", () => {
     expect(headers.get("content-type")).toBe("application/json");
     expect(init?.redirect).toBe("manual");
     expect(JSON.parse(String(init?.body))).toEqual({
-      name: "April",
+      name: "Jordan",
       slot: "Wed Dec 9, 3:15 PM ET",
       slotIso: "2026-12-09T15:15:00-05:00",
-      manageUrl: "https://laundry-101.macdonald-household.workers.dev/booked/11111111-1111-4111-8111-111111111111",
+      manageUrl: "https://laundry.example.com/booked/11111111-1111-4111-8111-111111111111",
     });
     expect(lines.join("\n")).not.toContain(secret);
   });
 
   it("includes a phone only when one was provided", () => {
-    expect(bookingWebhookBody({ name: "Lee", slot: "slot", slotIso: "iso", phone: "+14045550199", manageUrl: "https://laundry-101.macdonald-household.workers.dev/booked/11111111-1111-4111-8111-111111111111" }).phone).toBe("+14045550199");
+    expect(bookingWebhookBody({ name: "Alex", slot: "slot", slotIso: "iso", phone: "+12025550148", manageUrl: "https://laundry.example.com/booked/11111111-1111-4111-8111-111111111111" }).phone).toBe("+12025550148");
   });
 
   it("retries server errors and does not retry a rejected request", async () => {
@@ -56,7 +56,7 @@ describe("webhook client", () => {
     const recovered = await deliverWebhook({
       url: "https://example.test/hook",
       secret,
-      payload: { name: "Lee", slot: "Wed Dec 9, 9:00 AM ET", slotIso: "2026-12-09T09:00:00-05:00", manageUrl: "https://laundry-101.macdonald-household.workers.dev/booked/11111111-1111-4111-8111-111111111111" },
+      payload: { name: "Alex", slot: "Wed Dec 9, 9:00 AM ET", slotIso: "2026-12-09T09:00:00-05:00", manageUrl: "https://laundry.example.com/booked/11111111-1111-4111-8111-111111111111" },
       fetchImpl: flaky,
       sleep: async (ms) => {
         sleeps.push(ms);
@@ -71,7 +71,7 @@ describe("webhook client", () => {
     const failed = await deliverWebhook({
       url: "https://example.test/hook",
       secret,
-      payload: { name: "Lee", slot: "slot", slotIso: "iso", manageUrl: "https://laundry-101.macdonald-household.workers.dev/booked/11111111-1111-4111-8111-111111111111" },
+      payload: { name: "Alex", slot: "slot", slotIso: "iso", manageUrl: "https://laundry.example.com/booked/11111111-1111-4111-8111-111111111111" },
       fetchImpl: rejected,
       sleep: async () => {},
       log: () => {},
@@ -80,12 +80,30 @@ describe("webhook client", () => {
     expect(rejected).toHaveBeenCalledOnce();
   });
 
+  it("does not call a non-http webhook url", async () => {
+    const fetchImpl = vi.fn(async (_url: string, _init?: RequestInit) => jsonResponse(200));
+    const result = await deliverWebhook({
+      url: "file:///tmp/hook",
+      secret,
+      payload: {
+        name: "Alex",
+        slot: "slot",
+        slotIso: "iso",
+        manageUrl: "https://laundry.example.com/booked/11111111-1111-4111-8111-111111111111",
+      },
+      fetchImpl,
+      log: () => {},
+    });
+    expect(result).toEqual({ status: "failed", attempts: 0, error: "invalid url" });
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+
   it("does not follow redirects or call out when the secret is missing", async () => {
     const redirected = vi.fn(async (_url: string, _init?: RequestInit) => jsonResponse(302));
     const redirectResult = await deliverWebhook({
       url: "https://example.test/hook",
       secret,
-      payload: { name: "Lee", slot: "slot", slotIso: "iso", manageUrl: "https://laundry-101.macdonald-household.workers.dev/booked/11111111-1111-4111-8111-111111111111" },
+      payload: { name: "Alex", slot: "slot", slotIso: "iso", manageUrl: "https://laundry.example.com/booked/11111111-1111-4111-8111-111111111111" },
       fetchImpl: redirected,
       log: () => {},
     });
@@ -96,7 +114,7 @@ describe("webhook client", () => {
     const missing = await deliverWebhook({
       url: "https://example.test/hook",
       secret: undefined,
-      payload: { name: "Lee", slot: "slot", slotIso: "iso", manageUrl: "https://laundry-101.macdonald-household.workers.dev/booked/11111111-1111-4111-8111-111111111111" },
+      payload: { name: "Alex", slot: "slot", slotIso: "iso", manageUrl: "https://laundry.example.com/booked/11111111-1111-4111-8111-111111111111" },
       fetchImpl,
       log: () => {},
     });
@@ -109,7 +127,7 @@ describe("webhook client", () => {
     const result = await deliverWebhook({
       url: "https://example.test/hook",
       secret,
-      payload: { name: "Lee", slot: "slot", slotIso: "iso", manageUrl: "https://laundry-101.macdonald-household.workers.dev/booked/11111111-1111-4111-8111-111111111111" },
+      payload: { name: "Alex", slot: "slot", slotIso: "iso", manageUrl: "https://laundry.example.com/booked/11111111-1111-4111-8111-111111111111" },
       fetchImpl: async (_url: string, _init?: RequestInit) => {
         throw new Error(`connect failed Authorization: Bearer ${secret}`);
       },
@@ -144,7 +162,7 @@ describe("webhook client", () => {
 
 describe("manage link", () => {
   const token = "11111111-1111-4111-8111-111111111111";
-  const publicBase = "https://laundry-101.macdonald-household.workers.dev";
+  const publicBase = "https://laundry.example.com";
 
   it("uses PUBLIC_BASE_URL over the request origin", () => {
     expect(buildManageUrl(`${publicBase}/`, "http://127.0.0.1:8788/api/bookings", token)).toBe(`${publicBase}/booked/${token}`);
@@ -158,6 +176,12 @@ describe("manage link", () => {
       `https://preview.example.test/booked/${token}`,
     );
     expect(buildManageUrl("not a url", "https://preview.example.test/api/bookings", token)).toBe(
+      `https://preview.example.test/booked/${token}`,
+    );
+    expect(buildManageUrl("javascript:alert(1)", "https://preview.example.test/api/bookings", token)).toBe(
+      `https://preview.example.test/booked/${token}`,
+    );
+    expect(buildManageUrl("https://user:pass@laundry.example.com", "https://preview.example.test/api/bookings", token)).toBe(
       `https://preview.example.test/booked/${token}`,
     );
   });

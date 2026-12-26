@@ -51,7 +51,7 @@ export function timeZoneOffsetMinutes(instant: Date, timeZone: string): number {
 /**
  * Convert a wall-clock time in `timeZone` to a UTC instant.
  * Returns null when that clock time does not exist (a daylight-saving gap).
- * When a clock time happens twice, the earlier offset is used.
+ * When a clock time happens twice, the earlier instant is used.
  */
 export function zonedWallToUtc(
   year: number,

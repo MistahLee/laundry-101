@@ -5,7 +5,7 @@ export type Route =
   | { name: "missing" };
 
 export function parseRoute(pathAndQuery: string): Route {
-  const url = new URL(pathAndQuery, "http://laundry101.local");
+  const url = new URL(pathAndQuery, "http://127.0.0.1");
   const path = url.pathname.replace(/\/+$/, "") || "/";
   if (path === "/") return { name: "pitch" };
   if (path === "/schedule") {
