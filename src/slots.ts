@@ -23,6 +23,10 @@ function zoneLabel(timeZone: string): string {
   return timeZone === "America/New_York" ? "ET" : timeZone;
 }
 
+function hoursZoneName(timeZone: string): string {
+  return timeZone === "America/New_York" ? "Eastern" : timeZone;
+}
+
 export function generateSlots(config: AppConfig): Slot[] {
   const start = parseClock(config.start);
   const end = parseClock(config.end);
@@ -87,11 +91,11 @@ export function formatDatesLabel(dates: string[]): string {
   return parts.map((part) => `${part.text}, ${part.year}`).join("; ");
 }
 
-export function formatHoursLabel(start: string, end: string): string {
+export function formatHoursLabel(start: string, end: string, zoneName = "Eastern"): string {
   const startClock = parseClock(start);
   const endClock = parseClock(end);
-  if (!startClock || !endClock) return `${start} to ${end} Eastern`;
-  return `${formatClock(startClock.hour, startClock.minute)} to ${formatClock(endClock.hour, endClock.minute)} Eastern`;
+  if (!startClock || !endClock) return `${start} to ${end} ${zoneName}`;
+  return `${formatClock(startClock.hour, startClock.minute)} to ${formatClock(endClock.hour, endClock.minute)} ${zoneName}`;
 }
 
 export function buildSchedule(config: AppConfig, nowMs: number, taken: Iterable<string>): ScheduleJson {
@@ -115,8 +119,11 @@ export function buildSchedule(config: AppConfig, nowMs: number, taken: Iterable<
   return {
     timeZone: config.timeZone,
     datesLabel: formatDatesLabel(config.dates),
-    hoursLabel: formatHoursLabel(config.start, config.end),
+    hoursLabel: formatHoursLabel(config.start, config.end, hoursZoneName(config.timeZone)),
     quickNames: config.quickNames,
+    hostName: config.hostName,
+    placeName: config.placeName,
+    placeDetail: config.placeDetail,
     days: [...byDate.values()],
   };
 }

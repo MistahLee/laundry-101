@@ -3,6 +3,7 @@ import type { Context } from "hono";
 import type { AppConfig } from "./config.js";
 import { ConfigError } from "./config.js";
 import type { BookingJson, WebhookPayload } from "./contract.js";
+import { baselineSecurityHeaders } from "./http-headers.js";
 import { buildIcs } from "./ics.js";
 import type { Logger } from "./log.js";
 import { messages } from "./messages.js";
@@ -29,6 +30,8 @@ function clientIp(c: Context): string {
   return (raw.split(",")[0] ?? "unknown").trim().slice(0, 64) || "unknown";
 }
 
+export const MAX_JSON_BODY_BYTES = 8_000;
+
 function slotLabel(config: AppConfig, slotIso: string): string {
   return findGeneratedSlot(config, slotIso, 0)?.fullLabel ?? labelFromSlotIso(slotIso) ?? slotIso;
 }
@@ -38,9 +41,7 @@ export function createApp(deps: Deps) {
 
   app.use("*", async (c, next) => {
     await next();
-    c.header("X-Content-Type-Options", "nosniff");
-    c.header("Referrer-Policy", "no-referrer");
-    c.header("X-Frame-Options", "DENY");
+    for (const [name, value] of Object.entries(baselineSecurityHeaders)) c.header(name, value);
     if (!c.res.headers.has("Cache-Control")) c.header("Cache-Control", "no-store");
   });
 
@@ -59,12 +60,15 @@ export function createApp(deps: Deps) {
     if (!isUuid(token)) return c.json({ error: messages.notFound }, 404);
     const booking = await deps.store.getBooking(token);
     if (!booking) return c.json({ error: messages.notFound }, 404);
-    const ics = buildIcs({
+    const ics = await buildIcs({
       token: booking.id,
       name: booking.name,
       slotIso: booking.slotIso,
       durationMinutes: deps.config.intervalMinutes,
       now: deps.now(),
+      hostName: deps.config.hostName,
+      placeName: deps.config.placeName,
+      placeDetail: deps.config.placeDetail,
     });
     return c.body(ics, 200, {
       "Content-Type": "text/calendar; charset=utf-8",
@@ -100,7 +104,7 @@ export function createApp(deps: Deps) {
     }
 
     const declared = Number(c.req.header("content-length") ?? "0");
-    if (Number.isFinite(declared) && declared > 8_000) return c.json({ error: messages.tooLarge }, 413);
+    if (Number.isFinite(declared) && declared > MAX_JSON_BODY_BYTES) return c.json({ error: messages.tooLarge }, 413);
 
     let text: string;
     try {
@@ -108,7 +112,7 @@ export function createApp(deps: Deps) {
     } catch {
       return c.json({ error: messages.unread }, 400);
     }
-    if (text.length > 8_000) return c.json({ error: messages.tooLarge }, 413);
+    if (text.length > MAX_JSON_BODY_BYTES) return c.json({ error: messages.tooLarge }, 413);
 
     let payload: unknown;
     try {

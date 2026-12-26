@@ -3,10 +3,8 @@ import type { BookingJson, Period, ScheduleJson, SlotJson } from "../../src/cont
 import { messages } from "../../src/messages";
 import { formatPhoneDisplay, normalizePhone, sanitizeName } from "../../src/validate";
 import { getBooking, getSchedule, submitBooking } from "./api";
+import { branding } from "./branding";
 import { clearRemembered, forgetRememberedToken, readRemembered, rememberBooking } from "./memory";
-
-// Shown until /api/slots returns QUICK_NAMES, so the name buttons never wait on the times.
-const DEFAULT_QUICK_NAMES = ["Lee", "April", "Reta", "Ethan"];
 
 const periods: { id: Period; label: string }[] = [
   { id: "morning", label: "Morning" },
@@ -127,7 +125,7 @@ export function Schedule({ token, onBooked }: { token?: string; onBooked: (booki
     if (token || !remembered || memoryApplied.current) return;
     if (!schedule && loading) return;
     memoryApplied.current = true;
-    applyNameTo(remembered.name, schedule?.quickNames ?? DEFAULT_QUICK_NAMES, setNameChoice, setOtherName);
+    applyNameTo(remembered.name, branding(schedule).quickNames, setNameChoice, setOtherName);
     if (remembered.phone) setPhone(formatPhoneDisplay(remembered.phone));
     setFromMemory(true);
     if (!remembered.token) return;
@@ -169,7 +167,8 @@ export function Schedule({ token, onBooked }: { token?: string; onBooked: (booki
   const otherInvalid = nameChoice === "other" && otherName.trim().length > 0 && !sanitizeName(otherName);
   const displayName = nameChoice === "other" ? sanitizeName(otherName) : nameChoice;
   const ready = Boolean(displayName && selectedOpen && !otherInvalid);
-  const quickNames = schedule?.quickNames ?? DEFAULT_QUICK_NAMES;
+  const copy = branding(schedule);
+  const quickNames = copy.quickNames;
   const options = [...quickNames.map((name) => ({ id: name, label: name })), { id: "other", label: "Someone else" }];
 
   function choose(id: string) {
@@ -309,7 +308,7 @@ export function Schedule({ token, onBooked }: { token?: string; onBooked: (booki
             Changing your time{rememberedSlot ? `. You currently have ${rememberedSlot}` : ""}. It is released when this request is saved.
           </p>
         )}
-        <p className="lede">Fifteen minutes with Lee. {schedule ? schedule.hoursLabel : "Times are Eastern."}</p>
+        <p className="lede">Fifteen minutes with {copy.hostName}. {schedule ? schedule.hoursLabel : "Times are Eastern."}</p>
         {holding && <p className="holding">You're moving the time you already have: {holding}. It is released when this request is saved.</p>}
         {loadError && (
           <p className="error" role="alert">
@@ -393,7 +392,7 @@ export function Schedule({ token, onBooked }: { token?: string; onBooked: (booki
               setPhoneError(null);
             }}
           />
-          <p id={phoneHintId} className="hint">For a confirmation text. Lee is the only person who sees this.</p>
+          <p id={phoneHintId} className="hint">For a confirmation text. Only {copy.hostName} sees this.</p>
           {phoneError && <p className="error" role="alert">{phoneError}</p>}
         </div>
 

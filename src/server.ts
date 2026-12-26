@@ -1,10 +1,13 @@
 import { createReadStream, existsSync, mkdirSync, statSync } from "node:fs";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { extname, join, normalize, resolve, sep } from "node:path";
+import { MAX_JSON_BODY_BYTES } from "./app.js";
 import { ConfigError } from "./config.js";
 import { createRuntime } from "./deps.js";
+import { documentSecurityHeaders } from "./http-headers.js";
 import { loadLocalEnv } from "./load-env.js";
 import { createLogger } from "./log.js";
+import { messages } from "./messages.js";
 import { openDatabase, applySchema, sqliteExecutor } from "./store/sqlite.js";
 import { createSqlStore } from "./store/sql-store.js";
 
@@ -23,7 +26,7 @@ try {
     env: process.env,
     webhookUrl: process.env.WEBHOOK_URL,
     webhookSecret: process.env.WEBHOOK_SECRET,
-    log: createLogger(process.env.WEBHOOK_SECRET),
+    log: createLogger(process.env.WEBHOOK_SECRET, console.log, [process.env.WEBHOOK_URL]),
     waitUntil: (promise) => {
       promise.catch(() => undefined);
     },
@@ -43,8 +46,37 @@ const contentTypes: Record<string, string> = {
   ".txt": "text/plain; charset=utf-8",
   ".json": "application/json; charset=utf-8",
   ".ico": "image/x-icon",
+  ".webp": "image/webp",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
   ".webmanifest": "application/manifest+json",
 };
+
+class RequestTooLargeError extends Error {
+  constructor() {
+    super("too large");
+    this.name = "RequestTooLargeError";
+  }
+}
+
+function localRequestHost(rawHost: string | undefined): string {
+  const fallback = `127.0.0.1:${port}`;
+  if (!rawHost) return fallback;
+  const host = rawHost.trim();
+  try {
+    const parsed = new URL(`http://${host}`);
+    const name = parsed.hostname;
+    if (name === "127.0.0.1" || name === "localhost" || name === "::1") return host;
+  } catch {
+    return fallback;
+  }
+  return fallback;
+}
+
+function writeDocumentHeaders(res: ServerResponse): void {
+  for (const [name, value] of Object.entries(documentSecurityHeaders)) res.setHeader(name, value);
+}
 
 function safeFile(urlPath: string): string | null {
   let decoded = urlPath;
@@ -62,6 +94,7 @@ function safeFile(urlPath: string): string | null {
 function sendFile(res: ServerResponse, file: string): boolean {
   if (!existsSync(file) || !statSync(file).isFile()) return false;
   res.statusCode = 200;
+  writeDocumentHeaders(res);
   res.setHeader("Content-Type", contentTypes[extname(file)] ?? "application/octet-stream");
   createReadStream(file).pipe(res);
   return true;
@@ -69,13 +102,22 @@ function sendFile(res: ServerResponse, file: string): boolean {
 
 async function readBody(req: IncomingMessage): Promise<Buffer> {
   const chunks: Buffer[] = [];
-  for await (const chunk of req) chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+  let total = 0;
+  for await (const chunk of req) {
+    const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+    total += buf.length;
+    if (total > MAX_JSON_BODY_BYTES) {
+      req.destroy();
+      throw new RequestTooLargeError();
+    }
+    chunks.push(buf);
+  }
   return Buffer.concat(chunks);
 }
 
 const server = createServer(async (req, res) => {
   try {
-    const host = req.headers.host ?? "127.0.0.1";
+    const host = localRequestHost(req.headers.host);
     const url = new URL(req.url ?? "/", `http://${host}`);
     if (!url.pathname.startsWith("/api") && existsSync(clientRoot)) {
       const file = safeFile(url.pathname);
@@ -105,10 +147,12 @@ const server = createServer(async (req, res) => {
       res.setHeader(key, value);
     });
     res.end(Buffer.from(await response.arrayBuffer()));
-  } catch {
-    res.statusCode = 500;
+  } catch (error) {
+    const tooLarge = error instanceof RequestTooLargeError;
+    res.statusCode = tooLarge ? 413 : 500;
+    writeDocumentHeaders(res);
     res.setHeader("Content-Type", "application/json; charset=utf-8");
-    res.end(JSON.stringify({ error: "Something went wrong. Please try again." }));
+    res.end(JSON.stringify({ error: tooLarge ? messages.tooLarge : messages.generic }));
   }
 });
 
